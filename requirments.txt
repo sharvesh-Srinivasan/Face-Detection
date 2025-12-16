@@ -1,0 +1,11 @@
+opencv-python==4.10.0.84
+opencv-contrib-python==4.10.0.84
+deepface
+tensorflow
+pandas
+matplotlib
+seaborn
+reportlab
+pyttsx3
+scikit-learn
+numpy==2.0.2
