@@ -45,18 +45,21 @@ def speak_gui(text):
         except Exception as e:
             pass  # Silently handle
 
-# Modern color scheme
+# Modern color scheme - Clean & Professional
 COLORS = {
-    'primary': '#2E3440',      # Dark blue-gray
-    'secondary': '#3B4252',    # Slightly lighter
-    'accent': '#5E81AC',       # Blue accent
-    'success': '#A3BE8C',      # Green
-    'warning': '#EBCB8B',      # Yellow
-    'danger': '#BF616A',       # Red
-    'light': '#ECEFF4',        # Light gray
+    'primary': '#1a1a2e',      # Deep navy blue
+    'secondary': '#16213e',    # Darker blue
+    'accent': '#0f3460',       # Rich blue
+    'success': '#00c853',      # Vibrant green
+    'warning': '#ffa000',      # Warm orange
+    'danger': '#e53935',       # Clean red
+    'light': '#f5f6fa',        # Off-white
     'white': '#FFFFFF',
-    'text': '#2E3440',
-    'text_light': '#4C566A'
+    'text': '#2d3436',
+    'text_light': '#636e72',
+    'hover_primary': '#0a1128',
+    'hover_success': '#00a844',
+    'hover_accent': '#0a2647'
 }
 
 def show_progress_dialog(title, message):
@@ -81,14 +84,20 @@ def show_progress_dialog(title, message):
     return progress_window, progress_bar
 
 def create_modern_button(parent, text, command, bg_color, hover_color=None, **kwargs):
-    """Create a modern styled button with hover effects"""
-    button = tk.Button(parent, text=text, command=command, 
+    """Create a modern styled button with hover effects and shadows"""
+    # Button frame for shadow effect
+    button_container = tk.Frame(parent, bg=parent['bg'])
+    
+    button = tk.Button(button_container, text=text, command=command, 
                       bg=bg_color, fg=COLORS['white'],
-                      font=('Segoe UI', 10, 'bold'),
+                      font=('Segoe UI', 11, 'bold'),
                       border=0, relief='flat',
-                      padx=20, pady=10,
+                      padx=25, pady=12,
                       cursor='hand2',
+                      activebackground=hover_color if hover_color else bg_color,
+                      activeforeground=COLORS['white'],
                       **kwargs)
+    button.pack()
     
     if hover_color:
         def on_enter(e):
@@ -98,7 +107,7 @@ def create_modern_button(parent, text, command, bg_color, hover_color=None, **kw
         button.bind("<Enter>", on_enter)
         button.bind("<Leave>", on_leave)
     
-    return button
+    return button_container
 
 def take_images(Id, name, progress_callback=None):
     """Enhanced image capture with progress feedback"""
@@ -181,9 +190,15 @@ def take_images(Id, name, progress_callback=None):
 # ------------------- Modern GUI Setup -------------------
 window = tk.Tk()
 window.title("Face Recognition Attendance System")
-window.geometry('1200x750')
+window.geometry('1280x800')
 window.configure(background=COLORS['light'])
 window.resizable(True, True)
+
+# Set window icon (optional - will use default if not available)
+try:
+    window.iconbitmap(default='')  # Can add custom icon later
+except:
+    pass
 
 # Configure modern fonts
 title_font = font.Font(family='Segoe UI', size=28, weight='bold')
@@ -191,14 +206,19 @@ header_font = font.Font(family='Segoe UI', size=16, weight='bold')
 body_font = font.Font(family='Segoe UI', size=11)
 button_font = font.Font(family='Segoe UI', size=10, weight='bold')
 
-# Main title with modern styling
-title_frame = tk.Frame(window, bg=COLORS['primary'], height=80)
+# Main title with modern gradient styling
+title_frame = tk.Frame(window, bg=COLORS['primary'], height=90)
 title_frame.pack(fill='x', padx=0, pady=0)
 title_frame.pack_propagate(False)
 
 title = tk.Label(title_frame, text="🎯 Face Recognition Attendance System", 
                 bg=COLORS['primary'], fg=COLORS['white'], font=title_font)
-title.pack(pady=25)
+title.pack(pady=28)
+
+# Subtitle for extra polish
+subtitle = tk.Label(title_frame, text="Smart. Secure. Simple.", 
+                   bg=COLORS['primary'], fg='#95a5a6', font=('Segoe UI', 10, 'italic'))
+subtitle.place(relx=0.5, rely=0.75, anchor='center')
 
 # Status bar
 status_frame = tk.Frame(window, bg=COLORS['secondary'], height=30)
@@ -218,12 +238,12 @@ left_panel = tk.Frame(main_frame, bg=COLORS['white'], relief='solid', bd=1)
 left_panel.pack(side='left', fill='both', expand=True, padx=(0, 10))
 
 # Left panel header
-left_header = tk.Frame(left_panel, bg=COLORS['accent'], height=50)
+left_header = tk.Frame(left_panel, bg=COLORS['accent'], height=55)
 left_header.pack(fill='x')
 left_header.pack_propagate(False)
 
 tk.Label(left_header, text="📊 Live Attendance Monitor", 
-         bg=COLORS['accent'], fg=COLORS['white'], font=header_font).pack(pady=12)
+         bg=COLORS['accent'], fg=COLORS['white'], font=header_font).pack(pady=15)
 
 # Attendance log with modern styling
 log_frame = tk.Frame(left_panel, bg=COLORS['white'])
@@ -276,11 +296,11 @@ controls_frame.pack(fill='x', pady=10)
 face_recog = FaceRecognition(tv, video_label)
 
 start_btn = create_modern_button(controls_frame, "🚀 Start Attendance", 
-                                face_recog.start, COLORS['success'], '#8FB376')
+                                face_recog.start, COLORS['success'], COLORS['hover_success'])
 start_btn.pack(side='left', padx=(0, 10), fill='x', expand=True)
 
 stop_btn = create_modern_button(controls_frame, "⏹️ Stop Attendance", 
-                               face_recog.stop, COLORS['danger'], '#A85A63')
+                               face_recog.stop, COLORS['danger'], '#c62828')
 stop_btn.pack(side='left', padx=(0, 10), fill='x', expand=True)
 
 quit_btn = create_modern_button(controls_frame, "❌ Exit Application", 
@@ -292,12 +312,12 @@ right_panel = tk.Frame(main_frame, bg=COLORS['white'], relief='solid', bd=1)
 right_panel.pack(side='right', fill='both', expand=True)
 
 # Right panel header
-right_header = tk.Frame(right_panel, bg=COLORS['warning'], height=50)
+right_header = tk.Frame(right_panel, bg=COLORS['warning'], height=55)
 right_header.pack(fill='x')
 right_header.pack_propagate(False)
 
 tk.Label(right_header, text="👤 Student Registration", 
-         bg=COLORS['warning'], fg=COLORS['text'], font=header_font).pack(pady=12)
+         bg=COLORS['warning'], fg=COLORS['white'], font=header_font).pack(pady=15)
 
 # Registration form with scrollbar
 canvas_frame = tk.Frame(right_panel, bg=COLORS['white'])
@@ -326,38 +346,55 @@ form_canvas.bind_all("<MouseWheel>", _on_mousewheel)
 
 form_frame = scrollable_frame
 
-# Instructions
-instructions = tk.Label(form_frame, 
-                       text="Register a new student by entering their details below.\nThe system will capture 30 photos for training.",
-                       bg=COLORS['white'], fg=COLORS['text_light'], 
-                       font=('Segoe UI', 10), justify='left')
-instructions.pack(anchor='w', pady=(20, 20), padx=(20, 20))
+# Instructions with modern card-like appearance
+instructions_card = tk.Frame(form_frame, bg='#e3f2fd', relief='flat', bd=1)
+instructions_card.pack(fill='x', pady=(20, 25), padx=20)
 
-# Student ID field
-tk.Label(form_frame, text="🆔 Student ID", bg=COLORS['white'], fg=COLORS['text'], 
-         font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(5, 5))
+instructions = tk.Label(instructions_card, 
+                       text="Register a new student by entering their details below.\nThe system will capture 30 photos for accurate recognition.",
+                       bg='#e3f2fd', fg=COLORS['text'], 
+                       font=('Segoe UI', 10), justify='left', padx=15, pady=15)
+instructions.pack(fill='x')
+
+# Student ID field with modern styling
+id_label_frame = tk.Frame(form_frame, bg=COLORS['white'])
+id_label_frame.pack(fill='x', padx=20, pady=(5, 0))
+
+tk.Label(id_label_frame, text="🆔 Student ID", bg=COLORS['white'], fg=COLORS['text'], 
+         font=('Segoe UI', 11, 'bold')).pack(anchor='w')
+tk.Label(id_label_frame, text="Enter a unique alphanumeric ID", bg=COLORS['white'], fg=COLORS['text_light'], 
+         font=('Segoe UI', 9)).pack(anchor='w')
 
 id_frame = tk.Frame(form_frame, bg=COLORS['white'])
-id_frame.pack(fill='x', pady=(0, 10))
+id_frame.pack(fill='x', pady=(5, 15), padx=20)
 
-id_entry = tk.Entry(id_frame, font=('Segoe UI', 12), relief='solid', bd=1, 
-                   bg=COLORS['light'], fg=COLORS['text'])
-id_entry.pack(fill='x', ipady=8)
+id_entry = tk.Entry(id_frame, font=('Segoe UI', 12), relief='solid', bd=2, 
+                   bg=COLORS['white'], fg=COLORS['text'],
+                   highlightthickness=1, highlightbackground='#bdc3c7',
+                   highlightcolor=COLORS['accent'])
+id_entry.pack(fill='x', ipady=10)
 
-# Student Name field
-tk.Label(form_frame, text="👤 Student Name", bg=COLORS['white'], fg=COLORS['text'], 
-         font=('Segoe UI', 12, 'bold')).pack(anchor='w', pady=(5, 5))
+# Student Name field with modern styling
+name_label_frame = tk.Frame(form_frame, bg=COLORS['white'])
+name_label_frame.pack(fill='x', padx=20, pady=(5, 0))
+
+tk.Label(name_label_frame, text="👤 Student Name", bg=COLORS['white'], fg=COLORS['text'], 
+         font=('Segoe UI', 11, 'bold')).pack(anchor='w')
+tk.Label(name_label_frame, text="Enter the full name of the student", bg=COLORS['white'], fg=COLORS['text_light'], 
+         font=('Segoe UI', 9)).pack(anchor='w')
 
 name_frame = tk.Frame(form_frame, bg=COLORS['white'])
-name_frame.pack(fill='x', pady=(0, 10))
+name_frame.pack(fill='x', pady=(5, 20), padx=20)
 
-name_entry = tk.Entry(name_frame, font=('Segoe UI', 12), relief='solid', bd=1,
-                     bg=COLORS['light'], fg=COLORS['text'])
-name_entry.pack(fill='x', ipady=8)
+name_entry = tk.Entry(name_frame, font=('Segoe UI', 12), relief='solid', bd=2,
+                     bg=COLORS['white'], fg=COLORS['text'],
+                     highlightthickness=1, highlightbackground='#bdc3c7',
+                     highlightcolor=COLORS['accent'])
+name_entry.pack(fill='x', ipady=10)
 
-# Action buttons
+# Action buttons with modern styling
 button_frame = tk.Frame(form_frame, bg=COLORS['white'])
-button_frame.pack(fill='x', pady=15)
+button_frame.pack(fill='x', pady=15, padx=20)
 
 def clear_form():
     """Clear registration form"""
@@ -472,12 +509,12 @@ def handle_registration():
     status_label.config(text=f"📅 Today: {datetime.now().strftime('%B %d, %Y')} | Registration complete")
 
 capture_btn = create_modern_button(button_frame, "📸 Capture Photos & Register", 
-                                  handle_registration, COLORS['accent'], '#4A6FA5')
-capture_btn.pack(fill='x', pady=(0, 10))
+                                  handle_registration, COLORS['accent'], COLORS['hover_accent'])
+capture_btn.pack(fill='x', pady=(0, 12))
 
 clear_btn = create_modern_button(button_frame, "🗑️ Clear Form", 
                                 clear_form, COLORS['text_light'], COLORS['text'])
-clear_btn.pack(fill='x', pady=(0, 10))
+clear_btn.pack(fill='x', pady=(0, 12))
 
 def view_existing_students():
     """Show list of all registered students with edit/delete options"""
@@ -739,14 +776,14 @@ def view_existing_students():
     speak_gui(f"Showing {len(students)} registered students")
 
 view_students_btn = create_modern_button(button_frame, "👥 View Registered Students", 
-                                        view_existing_students, COLORS['success'], '#8FB376')
+                                        view_existing_students, COLORS['success'], COLORS['hover_success'])
 view_students_btn.pack(fill='x')
 
-# Additional features section
+# Additional features section with modern card design
 features_frame = tk.LabelFrame(form_frame, text="📈 Quick Actions", bg=COLORS['white'], 
-                              fg=COLORS['text'], font=('Segoe UI', 10, 'bold'),
-                              relief='solid', bd=1)
-features_frame.pack(fill='x', pady=20)
+                              fg=COLORS['text'], font=('Segoe UI', 11, 'bold'),
+                              relief='solid', bd=2, padx=5, pady=5)
+features_frame.pack(fill='x', pady=20, padx=20)
 
 def open_student_analytics():
     """Open student-specific analytics window"""
@@ -782,10 +819,14 @@ def open_student_analytics():
         tk.Label(selection_frame, text="Select Student:", bg=COLORS['light'], 
                 fg=COLORS['text'], font=('Segoe UI', 12, 'bold')).pack(anchor='w')
         
+        # Create student name list and mapping
+        student_names = [f"{s['name']} (ID: {s['id']})" for s in students]
+        student_name_map = {f"{s['name']} (ID: {s['id']})": s['name'] for s in students}
+        
         # Student dropdown
         student_var = tk.StringVar()
         student_dropdown = ttk.Combobox(selection_frame, textvariable=student_var, 
-                                       values=students, state='readonly',
+                                       values=student_names, state='readonly',
                                        font=('Segoe UI', 10))
         student_dropdown.pack(fill='x', pady=5)
         
@@ -805,9 +846,21 @@ def open_student_analytics():
         
         def analyze_student():
             """Analyze selected student's attendance data"""
-            selected_student = student_var.get()
-            if not selected_student:
+            selected_display = student_var.get()
+            if not selected_display:
                 messagebox.showwarning("No Selection", "Please select a student first!")
+                return
+            
+            # Debug: Print what was selected
+            print(f"DEBUG: Selected from dropdown: '{selected_display}'")
+            print(f"DEBUG: Available mappings: {list(student_name_map.keys())}")
+            
+            # Get the actual student name from the mapping
+            selected_student = student_name_map.get(selected_display)
+            print(f"DEBUG: Mapped to student name: '{selected_student}'")
+            
+            if not selected_student:
+                messagebox.showerror("Error", f"Could not identify selected student!\n\nSelected: {selected_display}\nAvailable: {list(student_name_map.keys())}")
                 return
             
             try:
@@ -827,7 +880,16 @@ def open_student_analytics():
                     analytics_text.insert(tk.END, "❌ No attendance data found!")
                     return
                 
-                # Analyze student data
+                # Get student ID for matching
+                selected_student_id = None
+                for s in students:
+                    if s['name'] == selected_student:
+                        selected_student_id = s['id']
+                        break
+                
+                print(f"DEBUG: Looking for student '{selected_student}' with ID '{selected_student_id}'")
+                
+                # Analyze student data - check multiple name formats
                 student_records = []
                 for file_path in attendance_files:
                     try:
@@ -836,12 +898,26 @@ def open_student_analytics():
                             for line in lines:
                                 if line.strip():
                                     parts = line.strip().split(',')
-                                    if len(parts) >= 3 and parts[0] == selected_student:
-                                        student_records.append({
-                                            'name': parts[0],
-                                            'date': parts[1],
-                                            'time': parts[2]
-                                        })
+                                    if len(parts) >= 3:
+                                        attendance_name = parts[0]
+                                        
+                                        # Check if name matches in any format:
+                                        # 1. Exact match: "Sharvesh"
+                                        # 2. Name_ID format: "Sharvesh_126"
+                                        # 3. Name starts with student name
+                                        name_matches = (
+                                            attendance_name == selected_student or
+                                            attendance_name == f"{selected_student}_{selected_student_id}" or
+                                            attendance_name.startswith(f"{selected_student}_")
+                                        )
+                                        
+                                        if name_matches:
+                                            student_records.append({
+                                                'name': attendance_name,
+                                                'date': parts[1],
+                                                'time': parts[2]
+                                            })
+                                            print(f"DEBUG: Found match - {attendance_name} on {parts[1]}")
                     except Exception as e:
                         print(f"Error reading {file_path}: {e}")
                 
@@ -980,319 +1056,905 @@ def open_student_analytics():
         speak_gui("Error opening student analytics")
 
 def open_analytics():
-    """Enhanced analytics with smart insights"""
-    import subprocess
+    """Enhanced analytics with modern GUI display"""
     try:
         print("🔍 Running smart attendance analytics...")
         speak_gui("Running smart attendance analytics")
         
-        # Run the enhanced analytics script with PDF generation
-        result = subprocess.run([
-            'python', 'attendance_analytics.py', '--generate-pdf'
-        ], capture_output=True, text=True, cwd=os.getcwd())
+        # Create analytics window
+        analytics_window = tk.Toplevel(window)
+        analytics_window.title("📊 Smart Attendance Analytics")
+        analytics_window.geometry('900x700')
+        analytics_window.configure(bg=COLORS['light'])
+        analytics_window.resizable(True, True)
+        analytics_window.transient(window)
         
-        if result.returncode == 0:
-            # Parse the output to get key insights
-            output_lines = result.stdout.split('\n')
-            insights = []
-            
-            # Extract key insights from the summary section
-            in_summary = False
-            for line in output_lines:
-                if 'SMART INSIGHTS SUMMARY' in line:
-                    in_summary = True
-                    continue
-                elif in_summary and line.strip():
-                    if '⏰' in line or '📅' in line or '📋' in line:
-                        insights.append(line.strip())
-                    elif line.strip().startswith('•'):
-                        insights.append('   ' + line.strip())
-            
-            # Find generated files
-            report_file = None
-            for line in output_lines:
-                if 'Report generated:' in line:
-                    report_file = line.split(': ')[-1].strip()
-                    break
-            
-            # Show comprehensive success message
-            success_msg = "🎉 Smart Analytics Report Generated!\n\n"
-            if insights:
-                success_msg += "📊 Key Insights:\n"
-                success_msg += "\n".join(insights[:6])  # Limit to first 6 insights
-            
-            if report_file:
-                success_msg += f"\n\n📄 PDF Report: {os.path.basename(report_file)}"
-            
-            success_msg += "\n\n🚀 Features Included:\n"
-            success_msg += "• Top 3 latecomers analysis\n"
-            success_msg += "• Weekday attendance trends\n" 
-            success_msg += "• Average attendance metrics\n"
-            success_msg += "• Professional visualizations\n"
-            success_msg += "• Comprehensive PDF report"
-            
-            messagebox.showinfo("Smart Analytics Complete", success_msg)
-            speak_gui("Smart analytics report generated successfully")
-            
-        else:
-            error_msg = f"❌ Analytics failed:\n{result.stderr[:300] if result.stderr else 'Unknown error'}"
-            messagebox.showerror("Analytics Error", error_msg)
-            speak_gui("Analytics generation failed")
-            
-    except Exception as e:
-        error_msg = f"❌ Error running analytics: {e}"
-        messagebox.showerror("Error", error_msg)
-        speak_gui("Error running analytics")
-        print(f"Analytics error: {e}")
-
-analytics_btn = create_modern_button(features_frame, "🧠 Smart Analytics Report", 
-                                    open_analytics, COLORS['success'], '#8FB376')
-analytics_btn.pack(fill='x', padx=10, pady=5)
-
-# Student Analytics Button
-student_analytics_btn = create_modern_button(features_frame, "👤 Student Analytics", 
-                                            open_student_analytics, COLORS['accent'], '#4C72A0')
-student_analytics_btn.pack(fill='x', padx=10, pady=5)
-
-# Model Comparison Button
-def open_model_comparison():
-    """Open model comparison window showing ArcFace vs FaceNet comparison"""
-    try:
-        # Import here to avoid issues if model_comparison not available
-        from model_comparison import ModelComparison
+        # Header
+        header_frame = tk.Frame(analytics_window, bg=COLORS['primary'], height=70)
+        header_frame.pack(fill='x')
+        header_frame.pack_propagate(False)
         
-        comparison_window = tk.Toplevel(window)
-        comparison_window.title("🔬 Face Recognition Model Comparison")
-        comparison_window.geometry('900x700')
-        comparison_window.configure(bg=COLORS['light'])
-        comparison_window.resizable(True, True)
+        tk.Label(header_frame, text="📊 Smart Attendance Analytics", 
+                bg=COLORS['primary'], fg=COLORS['white'], 
+                font=('Segoe UI', 18, 'bold')).pack(pady=20)
         
-        comparison_window.transient(window)
+        # Content frame with scrollbar
+        content_frame = tk.Frame(analytics_window, bg=COLORS['white'])
+        content_frame.pack(fill='both', expand=True, padx=15, pady=15)
         
-        # Title
-        title_label = tk.Label(comparison_window, text="🔬 ArcFace vs FaceNet Model Comparison", 
-                               bg=COLORS['light'], fg=COLORS['text'],
-                               font=('Segoe UI', 14, 'bold'))
-        title_label.pack(pady=15)
+        # Text widget for analytics display
+        analytics_text = tk.Text(content_frame, bg=COLORS['white'], fg=COLORS['text'],
+                                font=('Consolas', 10), wrap='word', padx=15, pady=15)
+        scrollbar = tk.Scrollbar(content_frame, orient="vertical", command=analytics_text.yview)
+        analytics_text.configure(yscrollcommand=scrollbar.set)
         
-        # Description
-        desc_label = tk.Label(comparison_window, 
-                              text="Comparing two state-of-the-art face recognition models on your dataset",
-                              bg=COLORS['light'], fg=COLORS['text_light'],
-                              font=('Segoe UI', 10))
-        desc_label.pack(pady=(0, 10))
-        
-        # Results frame with scrollbar
-        results_frame = tk.Frame(comparison_window, bg=COLORS['white'], relief='ridge', bd=1)
-        results_frame.pack(fill='both', expand=True, padx=15, pady=10)
-        
-        # Text widget for results
-        results_text = tk.Text(results_frame, bg=COLORS['white'], fg=COLORS['text'],
-                              font=('Courier New', 9), wrap='word', padx=10, pady=10)
-        scrollbar = tk.Scrollbar(results_frame, orient="vertical", command=results_text.yview)
-        results_text.configure(yscrollcommand=scrollbar.set)
-        
-        results_text.pack(side="left", fill="both", expand=True)
+        analytics_text.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
         
-        # Display initial message
-        results_text.insert(tk.END, "⏳ Running model comparison...\n")
-        results_text.insert(tk.END, "This may take a few minutes. Please wait...\n\n")
-        results_text.insert(tk.END, "Processing:\n")
-        results_text.insert(tk.END, "• Generating FaceNet embeddings (128-dim)\n")
-        results_text.insert(tk.END, "• Generating ArcFace embeddings (512-dim)\n")
-        results_text.insert(tk.END, "• Testing accuracy on training data\n")
-        results_text.insert(tk.END, "• Measuring inference speed\n")
-        results_text.insert(tk.END, "• Computing detailed metrics\n")
+        # Show loading message
+        analytics_text.insert(tk.END, "⏳ Analyzing attendance data...\n\n")
+        analytics_text.insert(tk.END, "Please wait while we generate insights...\n")
+        analytics_window.update()
         
-        results_text.config(state='disabled')
-        comparison_window.update()
-        
-        def run_comparison_in_thread():
-            """Run comparison in background thread"""
+        def run_analytics_thread():
+            """Run analytics in background thread"""
             try:
-                print("\n📊 Starting model comparison...")
-                speak_gui("Starting model comparison analysis")
+                import pandas as pd
+                import glob
+                from collections import Counter
                 
-                comparison = ModelComparison()
-                results = comparison.run_full_comparison(threshold=0.6, num_speed_tests=50)
+                # Read attendance files
+                attendance_dir = "Attendance"
+                pattern = os.path.join(attendance_dir, '*.csv')
+                files = glob.glob(pattern)
                 
-                # Update results in GUI thread
+                if not files:
+                    def show_error():
+                        analytics_text.delete(1.0, tk.END)
+                        analytics_text.insert(tk.END, "❌ No attendance files found!\n\n")
+                        analytics_text.insert(tk.END, f"Searched in: {attendance_dir}\n")
+                    analytics_window.after(0, show_error)
+                    return
+                
+                # Combine all attendance data
+                all_records = []
+                for f in files:
+                    try:
+                        df = pd.read_csv(f)
+                        if not df.empty:
+                            for _, row in df.iterrows():
+                                all_records.append({
+                                    'name': row['Name'],
+                                    'date': row['Date'],
+                                    'time': row['Time']
+                                })
+                    except Exception as e:
+                        print(f"Error reading {f}: {e}")
+                
+                if not all_records:
+                    def show_error():
+                        analytics_text.delete(1.0, tk.END)
+                        analytics_text.insert(tk.END, "❌ No attendance records found!\n")
+                    analytics_window.after(0, show_error)
+                    return
+                
+                # Calculate statistics
+                total_records = len(all_records)
+                unique_students = len(set(r['name'] for r in all_records))
+                unique_dates = len(set(r['date'] for r in all_records))
+                
+                # Student attendance frequency
+                student_counts = Counter(r['name'] for r in all_records)
+                most_regular = student_counts.most_common(3)
+                
+                # Date with highest attendance
+                date_counts = Counter(r['date'] for r in all_records)
+                best_date, best_count = date_counts.most_common(1)[0] if date_counts else ("N/A", 0)
+                worst_date, worst_count = date_counts.most_common()[-1] if date_counts else ("N/A", 0)
+                
+                # Late arrivals analysis (after 9 AM)
+                late_students = {}
+                ontime_students = {}
+                
+                for record in all_records:
+                    try:
+                        time_parts = record['time'].split(':')
+                        hour = int(time_parts[0])
+                        minute = int(time_parts[1])
+                        
+                        if hour >= 9:
+                            late_students[record['name']] = late_students.get(record['name'], 0) + 1
+                        else:
+                            ontime_students[record['name']] = ontime_students.get(record['name'], 0) + 1
+                    except:
+                        pass
+                
+                top_latecomers = sorted(late_students.items(), key=lambda x: x[1], reverse=True)[:3]
+                
+                # Weekday analysis
+                weekday_counts = {}
+                for record in all_records:
+                    try:
+                        date_obj = datetime.strptime(record['date'], '%Y-%m-%d')
+                        weekday = date_obj.strftime('%A')
+                        weekday_counts[weekday] = weekday_counts.get(weekday, 0) + 1
+                    except:
+                        pass
+                
+                best_weekday = max(weekday_counts.items(), key=lambda x: x[1]) if weekday_counts else ("N/A", 0)
+                worst_weekday = min(weekday_counts.items(), key=lambda x: x[1]) if weekday_counts else ("N/A", 0)
+                
+                # Display results in GUI
                 def update_gui():
-                    results_text.config(state='normal')
-                    results_text.delete(1.0, tk.END)
+                    analytics_text.delete(1.0, tk.END)
                     
-                    # Print formatted comparison
-                    results_text.insert(tk.END, "="*80 + "\n")
-                    results_text.insert(tk.END, "🔬 COMPREHENSIVE MODEL COMPARISON REPORT\n")
-                    results_text.insert(tk.END, "="*80 + "\n\n")
+                    analytics_text.insert(tk.END, "="*70 + "\n")
+                    analytics_text.insert(tk.END, "       📊 SMART ATTENDANCE ANALYTICS REPORT\n")
+                    analytics_text.insert(tk.END, "="*70 + "\n\n")
                     
-                    # Accuracy Comparison
-                    results_text.insert(tk.END, "📈 ACCURACY COMPARISON (threshold=0.6)\n")
-                    results_text.insert(tk.END, "-"*80 + "\n\n")
+                    # Overall Statistics
+                    analytics_text.insert(tk.END, "📈 OVERALL STATISTICS\n")
+                    analytics_text.insert(tk.END, "-"*70 + "\n")
+                    analytics_text.insert(tk.END, f"Total Attendance Records: {total_records}\n")
+                    analytics_text.insert(tk.END, f"Unique Students: {unique_students}\n")
+                    analytics_text.insert(tk.END, f"Tracking Period: {unique_dates} days\n")
+                    analytics_text.insert(tk.END, f"Average Daily Attendance: {total_records / unique_dates:.1f} students\n\n")
                     
-                    if 'facenet' in results and 'accuracy' in results['facenet']:
-                        fn_acc = results['facenet']['accuracy']
-                        results_text.insert(tk.END, "🟦 FaceNet (Inception-ResNet-v1, 128-dim embedding):\n")
-                        results_text.insert(tk.END, f"   • Accuracy:          {fn_acc['accuracy']:.2f}%\n")
-                        results_text.insert(tk.END, f"   • Precision:         {fn_acc['precision']:.3f}\n")
-                        results_text.insert(tk.END, f"   • Recall:            {fn_acc['recall']:.3f}\n")
-                        results_text.insert(tk.END, f"   • F1-Score:          {fn_acc['f1_score']:.3f}\n")
-                        results_text.insert(tk.END, f"   • True Positives:    {fn_acc['true_positive']}/{fn_acc['total_tests']}\n")
-                        results_text.insert(tk.END, f"   • False Positives:   {fn_acc['false_positive']}\n")
-                        results_text.insert(tk.END, f"   • False Negatives:   {fn_acc['false_negative']}\n\n")
+                    # Attendance Patterns
+                    analytics_text.insert(tk.END, "📅 ATTENDANCE PATTERNS\n")
+                    analytics_text.insert(tk.END, "-"*70 + "\n")
+                    analytics_text.insert(tk.END, f"Best Attendance Date: {best_date} ({best_count} students)\n")
+                    analytics_text.insert(tk.END, f"Lowest Attendance Date: {worst_date} ({worst_count} students)\n")
+                    analytics_text.insert(tk.END, f"Best Weekday: {best_weekday[0]} ({best_weekday[1]} records)\n")
+                    analytics_text.insert(tk.END, f"Lowest Weekday: {worst_weekday[0]} ({worst_weekday[1]} records)\n\n")
                     
-                    if 'arcface' in results and 'accuracy' in results['arcface']:
-                        arc_acc = results['arcface']['accuracy']
-                        results_text.insert(tk.END, "🟥 ArcFace (ResNet50, 512-dim embedding):\n")
-                        results_text.insert(tk.END, f"   • Accuracy:          {arc_acc['accuracy']:.2f}%\n")
-                        results_text.insert(tk.END, f"   • Precision:         {arc_acc['precision']:.3f}\n")
-                        results_text.insert(tk.END, f"   • Recall:            {arc_acc['recall']:.3f}\n")
-                        results_text.insert(tk.END, f"   • F1-Score:          {arc_acc['f1_score']:.3f}\n")
-                        results_text.insert(tk.END, f"   • True Positives:    {arc_acc['true_positive']}/{arc_acc['total_tests']}\n")
-                        results_text.insert(tk.END, f"   • False Positives:   {arc_acc['false_positive']}\n")
-                        results_text.insert(tk.END, f"   • False Negatives:   {arc_acc['false_negative']}\n\n")
+                    # Most Regular Students
+                    analytics_text.insert(tk.END, "🏆 TOP 3 MOST REGULAR STUDENTS\n")
+                    analytics_text.insert(tk.END, "-"*70 + "\n")
+                    for i, (name, count) in enumerate(most_regular, 1):
+                        percentage = (count / unique_dates * 100)
+                        analytics_text.insert(tk.END, f"{i}. {name}: {count} days ({percentage:.1f}% attendance rate)\n")
+                    analytics_text.insert(tk.END, "\n")
                     
-                    # Speed Comparison
-                    results_text.insert(tk.END, "-"*80 + "\n")
-                    results_text.insert(tk.END, "⚡ SPEED COMPARISON\n")
-                    results_text.insert(tk.END, "-"*80 + "\n\n")
+                    # Late Arrivals Analysis
+                    analytics_text.insert(tk.END, "⏰ LATE ARRIVALS ANALYSIS (After 9:00 AM)\n")
+                    analytics_text.insert(tk.END, "-"*70 + "\n")
+                    total_late = sum(late_students.values())
+                    total_ontime = sum(ontime_students.values())
+                    late_rate = (total_late / total_records * 100) if total_records > 0 else 0
                     
-                    if 'facenet' in results and 'speed' in results['facenet']:
-                        fn_speed = results['facenet']['speed']
-                        results_text.insert(tk.END, "🟦 FaceNet Speed (per comparison):\n")
-                        results_text.insert(tk.END, f"   • Average Time:     {fn_speed['avg_time_ms']:.3f} ms\n")
-                        results_text.insert(tk.END, f"   • Min Time:         {fn_speed['min_time_ms']:.3f} ms\n")
-                        results_text.insert(tk.END, f"   • Max Time:         {fn_speed['max_time_ms']:.3f} ms\n")
-                        results_text.insert(tk.END, f"   • Tests Performed:  {fn_speed['total_comparisons']}\n\n")
+                    analytics_text.insert(tk.END, f"Total Late Arrivals: {total_late} ({late_rate:.1f}%)\n")
+                    analytics_text.insert(tk.END, f"Total On-Time Arrivals: {total_ontime}\n\n")
                     
-                    if 'arcface' in results and 'speed' in results['arcface']:
-                        arc_speed = results['arcface']['speed']
-                        results_text.insert(tk.END, "🟥 ArcFace Speed (per comparison):\n")
-                        results_text.insert(tk.END, f"   • Average Time:     {arc_speed['avg_time_ms']:.3f} ms\n")
-                        results_text.insert(tk.END, f"   • Min Time:         {arc_speed['min_time_ms']:.3f} ms\n")
-                        results_text.insert(tk.END, f"   • Max Time:         {arc_speed['max_time_ms']:.3f} ms\n")
-                        results_text.insert(tk.END, f"   • Tests Performed:  {arc_speed['total_comparisons']}\n\n")
-                    
-                    # Feature Comparison
-                    results_text.insert(tk.END, "-"*80 + "\n")
-                    results_text.insert(tk.END, "🔧 CRITICAL FEATURES COMPARISON\n")
-                    results_text.insert(tk.END, "-"*80 + "\n\n")
-                    
-                    results_text.insert(tk.END, "ARCHITECTURE & DESIGN\n")
-                    results_text.insert(tk.END, "  FaceNet:   Inception-ResNet-v1 trained with Triplet Loss\n")
-                    results_text.insert(tk.END, "  ArcFace:   ResNet50 trained with Angular Margin Loss\n\n")
-                    
-                    results_text.insert(tk.END, "EMBEDDING DIMENSIONS\n")
-                    results_text.insert(tk.END, "  FaceNet:   128-dimensional embeddings (lightweight, faster)\n")
-                    results_text.insert(tk.END, "  ArcFace:   512-dimensional embeddings (more precise, more memory)\n\n")
-                    
-                    results_text.insert(tk.END, "SIMILARITY METRIC\n")
-                    results_text.insert(tk.END, "  FaceNet:   L2 Euclidean distance (threshold: 0.5-0.6)\n")
-                    results_text.insert(tk.END, "  ArcFace:   Cosine similarity (threshold: 0.4-0.6)\n\n")
-                    
-                    results_text.insert(tk.END, "INFERENCE SPEED\n")
-                    if 'facenet' in results and 'arcface' in results:
-                        fn_speed_avg = results['facenet'].get('speed', {}).get('avg_time_ms', 0)
-                        arc_speed_avg = results['arcface'].get('speed', {}).get('avg_time_ms', 0)
-                        if fn_speed_avg < arc_speed_avg:
-                            results_text.insert(tk.END, f"  FaceNet:   ⚡ FASTER ({fn_speed_avg:.3f}ms)\n")
-                            results_text.insert(tk.END, f"  ArcFace:   Slower ({arc_speed_avg:.3f}ms)\n\n")
-                        else:
-                            results_text.insert(tk.END, f"  FaceNet:   Slower ({fn_speed_avg:.3f}ms)\n")
-                            results_text.insert(tk.END, f"  ArcFace:   ⚡ FASTER ({arc_speed_avg:.3f}ms)\n\n")
-                    
-                    results_text.insert(tk.END, "ACCURACY\n")
-                    if 'facenet' in results and 'arcface' in results:
-                        fn_acc_val = results['facenet'].get('accuracy', {}).get('accuracy', 0)
-                        arc_acc_val = results['arcface'].get('accuracy', {}).get('accuracy', 0)
-                        if fn_acc_val > arc_acc_val:
-                            results_text.insert(tk.END, f"  FaceNet:   ✅ BETTER ({fn_acc_val:.2f}%)\n")
-                            results_text.insert(tk.END, f"  ArcFace:   Lower ({arc_acc_val:.2f}%)\n\n")
-                        else:
-                            results_text.insert(tk.END, f"  FaceNet:   Lower ({fn_acc_val:.2f}%)\n")
-                            results_text.insert(tk.END, f"  ArcFace:   ✅ BETTER ({arc_acc_val:.2f}%)\n\n")
+                    if top_latecomers:
+                        analytics_text.insert(tk.END, "Top 3 Frequent Latecomers:\n")
+                        for i, (name, count) in enumerate(top_latecomers, 1):
+                            total_attendance = student_counts.get(name, 0)
+                            late_percentage = (count / total_attendance * 100) if total_attendance > 0 else 0
+                            analytics_text.insert(tk.END, f"  {i}. {name}: {count} late arrivals ({late_percentage:.1f}% of their attendance)\n")
+                    else:
+                        analytics_text.insert(tk.END, "✅ No late arrivals recorded - Excellent punctuality!\n")
+                    analytics_text.insert(tk.END, "\n")
                     
                     # Recommendations
-                    results_text.insert(tk.END, "-"*80 + "\n")
-                    results_text.insert(tk.END, "💡 RECOMMENDATIONS\n")
-                    results_text.insert(tk.END, "-"*80 + "\n\n")
+                    analytics_text.insert(tk.END, "💡 INSIGHTS & RECOMMENDATIONS\n")
+                    analytics_text.insert(tk.END, "-"*70 + "\n")
                     
-                    if 'facenet' in results and 'arcface' in results:
-                        fn_acc_val = results['facenet'].get('accuracy', {}).get('accuracy', 0)
-                        arc_acc_val = results['arcface'].get('accuracy', {}).get('accuracy', 0)
-                        fn_speed_avg = results['facenet'].get('speed', {}).get('avg_time_ms', float('inf'))
-                        arc_speed_avg = results['arcface'].get('speed', {}).get('avg_time_ms', float('inf'))
-                        
-                        if fn_acc_val > arc_acc_val and fn_speed_avg < arc_speed_avg:
-                            results_text.insert(tk.END, "🏆 FaceNet is SUPERIOR\n")
-                            results_text.insert(tk.END, "   • Better accuracy\n")
-                            results_text.insert(tk.END, "   • Faster inference\n")
-                            results_text.insert(tk.END, "   • Recommended: Use FaceNet for this dataset\n\n")
-                        elif arc_acc_val > fn_acc_val and arc_speed_avg < fn_speed_avg:
-                            results_text.insert(tk.END, "🏆 ArcFace is SUPERIOR\n")
-                            results_text.insert(tk.END, "   • Better accuracy\n")
-                            results_text.insert(tk.END, "   • Faster inference\n")
-                            results_text.insert(tk.END, "   • Recommended: Use ArcFace for this dataset\n\n")
-                        elif fn_acc_val > arc_acc_val:
-                            results_text.insert(tk.END, "⚖️ FaceNet: Better Accuracy\n")
-                            results_text.insert(tk.END, "   • Prioritize accuracy over speed\n")
-                            results_text.insert(tk.END, "   • Recommended: Use FaceNet if accuracy is critical\n\n")
-                        elif arc_speed_avg < fn_speed_avg:
-                            results_text.insert(tk.END, "⚖️ ArcFace: Better Speed\n")
-                            results_text.insert(tk.END, "   • Prioritize real-time performance\n")
-                            results_text.insert(tk.END, "   • Recommended: Use ArcFace if speed is critical\n\n")
+                    avg_attendance_rate = (total_records / (unique_students * unique_dates) * 100) if unique_students > 0 else 0
                     
-                    results_text.insert(tk.END, "🎯 Use Case Recommendations:\n")
-                    results_text.insert(tk.END, "   • Real-time Attendance: Choose the faster model\n")
-                    results_text.insert(tk.END, "   • High Accuracy: Choose the model with better F1-score\n")
-                    results_text.insert(tk.END, "   • Memory-Constrained: FaceNet (128-dim vs 512-dim)\n")
-                    results_text.insert(tk.END, "   • Production: ArcFace (widely adopted, proven)\n")
+                    if avg_attendance_rate >= 80:
+                        analytics_text.insert(tk.END, "✅ Excellent attendance rate! Keep up the good work.\n")
+                    elif avg_attendance_rate >= 60:
+                        analytics_text.insert(tk.END, "📈 Good attendance rate, but there's room for improvement.\n")
+                    else:
+                        analytics_text.insert(tk.END, "⚠️ Low attendance rate - needs attention and improvement.\n")
                     
-                    results_text.config(state='disabled')
+                    if late_rate > 20:
+                        analytics_text.insert(tk.END, "⏰ High late arrival rate - consider implementing punctuality measures.\n")
+                    elif late_rate > 10:
+                        analytics_text.insert(tk.END, "⏰ Moderate late arrival rate - encourage students to arrive on time.\n")
+                    else:
+                        analytics_text.insert(tk.END, "✅ Excellent punctuality across the board!\n")
                     
-                    print("✅ Comparison completed!")
-                    speak_gui("Model comparison analysis completed successfully")
+                    analytics_text.insert(tk.END, f"\n📊 Overall Attendance Rate: {avg_attendance_rate:.1f}%\n")
+                    
+                    analytics_text.insert(tk.END, "\n" + "="*70 + "\n")
+                    analytics_text.insert(tk.END, f"Report Generated: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n")
+                    analytics_text.insert(tk.END, "="*70 + "\n")
                 
-                comparison_window.after(0, update_gui)
+                analytics_window.after(0, update_gui)
+                speak_gui("Analytics completed successfully")
                 
             except Exception as e:
                 def show_error():
-                    results_text.config(state='normal')
-                    results_text.delete(1.0, tk.END)
-                    results_text.insert(tk.END, "❌ ERROR DURING COMPARISON\n\n")
-                    results_text.insert(tk.END, f"Error: {str(e)}\n\n")
-                    results_text.insert(tk.END, "Possible issues:\n")
-                    results_text.insert(tk.END, "• keras-facenet package not installed\n")
-                    results_text.insert(tk.END, "• Training images not found\n")
-                    results_text.insert(tk.END, "• DeepFace/TensorFlow issues\n\n")
-                    results_text.insert(tk.END, "Install requirements:\n")
-                    results_text.insert(tk.END, "pip install keras-facenet\n")
-                    results_text.insert(tk.END, "pip install deepface\n")
-                    results_text.config(state='disabled')
-                    speak_gui("Model comparison failed")
-                
-                comparison_window.after(0, show_error)
-                print(f"❌ Comparison error: {e}")
+                    analytics_text.delete(1.0, tk.END)
+                    analytics_text.insert(tk.END, "❌ ERROR GENERATING ANALYTICS\n\n")
+                    analytics_text.insert(tk.END, f"Error: {str(e)}\n\n")
+                    analytics_text.insert(tk.END, "Please ensure:\n")
+                    analytics_text.insert(tk.END, "• Attendance files exist in Attendance folder\n")
+                    analytics_text.insert(tk.END, "• Files are in proper CSV format\n")
+                    analytics_text.insert(tk.END, "• pandas is installed (pip install pandas)\n")
+                analytics_window.after(0, show_error)
+                speak_gui("Analytics generation failed")
         
-        # Run comparison in separate thread
+        # Run analytics in separate thread
         import threading
-        thread = threading.Thread(target=run_comparison_in_thread, daemon=True)
+        thread = threading.Thread(target=run_analytics_thread, daemon=True)
         thread.start()
         
-        speak_gui("Model comparison window opened")
+        # Close button
+        button_frame = tk.Frame(analytics_window, bg=COLORS['light'])
+        button_frame.pack(fill='x', padx=15, pady=10)
         
-    except ImportError:
-        messagebox.showerror("Missing Module", 
-                            "Model comparison module not found.\n\n"
-                            "Make sure model_comparison.py exists and model_comparison.py is in the same directory.")
+        close_btn = create_modern_button(button_frame, "❌ Close", 
+                                        analytics_window.destroy, COLORS['danger'], '#c62828')
+        close_btn.pack(side='right')
+        
     except Exception as e:
-        messagebox.showerror("Error", f"Failed to open model comparison: {e}")
-        speak_gui("Error opening model comparison")
+        messagebox.showerror("Error", f"Failed to open analytics: {e}")
+        speak_gui("Error opening analytics")
+        print(f"Analytics error: {e}")
 
-model_comparison_btn = create_modern_button(features_frame, "🔬 Compare Models (ArcFace vs FaceNet)", 
-                                           open_model_comparison, '#8B608A', '#6B4570')
-model_comparison_btn.pack(fill='x', padx=10, pady=5)
+analytics_btn = create_modern_button(features_frame, "🧠 Smart Analytics Report", 
+                                    open_analytics, COLORS['success'], COLORS['hover_success'])
+analytics_btn.pack(fill='x', padx=10, pady=8)
+
+# Student Analytics Button
+student_analytics_btn = create_modern_button(features_frame, "👤 Student Analytics", 
+                                            open_student_analytics, COLORS['accent'], COLORS['hover_accent'])
+student_analytics_btn.pack(fill='x', padx=10, pady=8)
+
+# Admin Panel Button
+def open_admin_panel():
+    """Open comprehensive admin panel for student management"""
+    try:
+        # Get list of all students
+        students = get_all_students()
+        
+        # Create admin window
+        admin_window = tk.Toplevel(window)
+        admin_window.title("🔐 Admin Control Panel")
+        admin_window.geometry('1000x750')
+        admin_window.configure(bg=COLORS['light'])
+        admin_window.resizable(True, True)
+        admin_window.transient(window)
+        admin_window.grab_set()
+        
+        # Header
+        header_frame = tk.Frame(admin_window, bg=COLORS['danger'], height=70)
+        header_frame.pack(fill='x')
+        header_frame.pack_propagate(False)
+        
+        tk.Label(header_frame, text="🔐 ADMIN CONTROL PANEL", 
+                bg=COLORS['danger'], fg=COLORS['white'], 
+                font=('Segoe UI', 18, 'bold')).pack(pady=20)
+        
+        # Main content area with tabs
+        main_frame = tk.Frame(admin_window, bg=COLORS['light'])
+        main_frame.pack(fill='both', expand=True, padx=15, pady=15)
+        
+        # Left panel - Student list
+        left_panel = tk.Frame(main_frame, bg=COLORS['white'], relief='solid', bd=2)
+        left_panel.pack(side='left', fill='both', expand=True, padx=(0, 10))
+        
+        tk.Label(left_panel, text="📋 Registered Students", 
+                bg=COLORS['white'], fg=COLORS['text'], 
+                font=('Segoe UI', 14, 'bold')).pack(pady=10)
+        
+        # Student treeview
+        tree_frame = tk.Frame(left_panel, bg=COLORS['white'])
+        tree_frame.pack(fill='both', expand=True, padx=10, pady=5)
+        
+        columns = ('ID', 'Name', 'Attendance')
+        students_tree = ttk.Treeview(tree_frame, columns=columns, show='headings', height=15)
+        
+        students_tree.heading('ID', text='Student ID')
+        students_tree.heading('Name', text='Student Name')
+        students_tree.heading('Attendance', text='Attendance %')
+        
+        students_tree.column('ID', width=100, anchor='center')
+        students_tree.column('Name', width=180, anchor='w')
+        students_tree.column('Attendance', width=120, anchor='center')
+        
+        tree_scrollbar = ttk.Scrollbar(tree_frame, orient='vertical', command=students_tree.yview)
+        students_tree.configure(yscrollcommand=tree_scrollbar.set)
+        
+        students_tree.pack(side='left', fill='both', expand=True)
+        tree_scrollbar.pack(side='right', fill='y')
+        
+        def calculate_attendance_percentage(student_name, student_id):
+            """Calculate attendance percentage for a student"""
+            try:
+                import glob
+                attendance_dir = "Attendance"
+                pattern = os.path.join(attendance_dir, '*.csv')
+                files = glob.glob(pattern)
+                
+                if not files:
+                    return "0%"
+                
+                # Count total days and student attendance
+                total_days = len(files)
+                attended_days = 0
+                
+                for file_path in files:
+                    try:
+                        with open(file_path, 'r') as f:
+                            content = f.read()
+                            # Check for various name formats
+                            if (student_name in content or 
+                                f"{student_name}_{student_id}" in content):
+                                attended_days += 1
+                    except:
+                        pass
+                
+                percentage = (attended_days / total_days * 100) if total_days > 0 else 0
+                return f"{percentage:.1f}%"
+            except:
+                return "N/A"
+        
+        def refresh_student_list():
+            """Refresh the student list with attendance data"""
+            students_tree.delete(*students_tree.get_children())
+            students = get_all_students()
+            for student in students:
+                attendance = calculate_attendance_percentage(student['name'], student['id'])
+                students_tree.insert("", "end", values=(student['id'], student['name'], attendance))
+        
+        # Populate student list
+        refresh_student_list()
+        
+        # Right panel - Admin actions
+        right_panel = tk.Frame(main_frame, bg=COLORS['white'], relief='solid', bd=2)
+        right_panel.pack(side='right', fill='both', expand=True)
+        
+        tk.Label(right_panel, text="⚙️ Admin Actions", 
+                bg=COLORS['white'], fg=COLORS['text'], 
+                font=('Segoe UI', 14, 'bold')).pack(pady=10)
+        
+        # Scrollable actions frame
+        actions_canvas = tk.Canvas(right_panel, bg=COLORS['white'], highlightthickness=0)
+        actions_scrollbar = ttk.Scrollbar(right_panel, orient="vertical", command=actions_canvas.yview)
+        actions_frame = tk.Frame(actions_canvas, bg=COLORS['white'])
+        
+        actions_frame.bind(
+            "<Configure>",
+            lambda e: actions_canvas.configure(scrollregion=actions_canvas.bbox("all"))
+        )
+        
+        actions_canvas.create_window((0, 0), window=actions_frame, anchor="nw")
+        actions_canvas.configure(yscrollcommand=actions_scrollbar.set)
+        
+        actions_canvas.pack(side="left", fill="both", expand=True, padx=10)
+        actions_scrollbar.pack(side="right", fill="y")
+        
+        # === ADMIN ACTION 1: Delete Student ===
+        delete_section = tk.LabelFrame(actions_frame, text="🗑️ Delete Student", 
+                                      bg=COLORS['white'], fg=COLORS['danger'],
+                                      font=('Segoe UI', 11, 'bold'), padx=10, pady=10)
+        delete_section.pack(fill='x', pady=10, padx=10)
+        
+        def delete_selected_student():
+            selected = students_tree.selection()
+            if not selected:
+                messagebox.showwarning("No Selection", "Please select a student to delete!")
+                return
+            
+            item = students_tree.item(selected[0])
+            student_id = item['values'][0]
+            student_name = item['values'][1]
+            
+            confirm = messagebox.askyesno("Confirm Deletion",
+                                         f"⚠️ DELETE STUDENT?\n\n"
+                                         f"ID: {student_id}\n"
+                                         f"Name: {student_name}\n\n"
+                                         f"This will permanently delete:\n"
+                                         f"• Student record\n"
+                                         f"• Face embeddings\n"
+                                         f"• Training images\n"
+                                         f"• All attendance records\n\n"
+                                         f"This action CANNOT be undone!")
+            
+            if not confirm:
+                return
+            
+            try:
+                import shutil
+                from utils import STUDENT_CSV, EMBEDDING_DIR, TRAINING_DIR
+                
+                print(f"\n=== DELETE OPERATION START ===")
+                print(f"Student ID: {student_id}")
+                print(f"Student Name: {student_name}")
+                
+                # Delete from CSV with improved logic
+                if os.path.exists(STUDENT_CSV):
+                    print(f"CSV File: {STUDENT_CSV}")
+                    lines = []
+                    with open(STUDENT_CSV, 'r') as f:
+                        lines = f.readlines()
+                    
+                    print(f"Total lines before delete: {len(lines)}")
+                    deleted_count = 0
+                    
+                    with open(STUDENT_CSV, 'w') as f:
+                        for idx, line in enumerate(lines):
+                            # Keep header row (first line)
+                            if idx == 0:
+                                f.write(line)
+                                print(f"Kept header: {line.strip()}")
+                                continue
+                            
+                            # Parse the line to check ID
+                            parts = line.strip().split(',')
+                            if len(parts) >= 2:
+                                line_id = parts[0].strip()
+                                line_name = parts[1].strip()
+                                
+                                # Check if this is the student to delete
+                                # Handle both "085" and "85" formats
+                                if line_id == str(student_id) or line_id == str(student_id).zfill(3) or int(line_id) == int(student_id):
+                                    deleted_count += 1
+                                    print(f"DELETING line: {line.strip()}")
+                                else:
+                                    f.write(line)
+                                    print(f"Kept line: {line.strip()}")
+                            elif line.strip():  # Non-empty line without proper format
+                                f.write(line)
+                                print(f"Kept other line: {line.strip()}")
+                    
+                    print(f"Deleted {deleted_count} CSV entries")
+                else:
+                    print(f"WARNING: CSV file not found at {STUDENT_CSV}")
+                
+                # Delete embeddings
+                embedding_file = f"{EMBEDDING_DIR}/{student_name}_{student_id}.pkl"
+                print(f"\nEmbedding file: {embedding_file}")
+                if os.path.exists(embedding_file):
+                    os.remove(embedding_file)
+                    print(f"✅ Deleted embedding")
+                else:
+                    print(f"⚠️ Embedding file not found")
+                
+                # Delete training folder
+                training_folder = f"{TRAINING_DIR}/{student_name}_{student_id}"
+                print(f"\nTraining folder: {training_folder}")
+                if os.path.exists(training_folder):
+                    shutil.rmtree(training_folder)
+                    print(f"✅ Deleted training folder")
+                else:
+                    print(f"⚠️ Training folder not found")
+                
+                # Delete from attendance records
+                attendance_dir = "Attendance"
+                if os.path.exists(attendance_dir):
+                    print(f"\nCleaning attendance records...")
+                    for file in os.listdir(attendance_dir):
+                        if file.endswith('.csv'):
+                            file_path = os.path.join(attendance_dir, file)
+                            try:
+                                lines = []
+                                with open(file_path, 'r') as f:
+                                    lines = f.readlines()
+                                
+                                with open(file_path, 'w') as f:
+                                    for line in lines:
+                                        # Keep header and lines that don't match student
+                                        if not (student_name in line or f"{student_name}_{student_id}" in line) or line.startswith('Name,'):
+                                            f.write(line)
+                                print(f"  Cleaned: {file}")
+                            except Exception as e:
+                                print(f"  Error cleaning {file}: {e}")
+                
+                print("=== DELETE OPERATION COMPLETE ===\n")
+                
+                refresh_student_list()
+                messagebox.showinfo("Success", f"✅ Student '{student_name}' (ID: {student_id}) deleted successfully!\n\nAll records have been removed.")
+                speak_gui(f"Student {student_name} deleted")
+                
+            except Exception as e:
+                print(f"ERROR during deletion: {e}")
+                import traceback
+                traceback.print_exc()
+                messagebox.showerror("Error", f"Failed to delete student: {e}")
+        
+        tk.Label(delete_section, text="Select a student from the list and click delete",
+                bg=COLORS['white'], fg=COLORS['text_light'], font=('Segoe UI', 9)).pack()
+        
+        delete_btn = create_modern_button(delete_section, "🗑️ Delete Selected Student",
+                                         delete_selected_student, COLORS['danger'], '#c62828')
+        delete_btn.pack(pady=5)
+        
+        # === ADMIN ACTION 2: Edit Student Data ===
+        edit_section = tk.LabelFrame(actions_frame, text="✏️ Edit Student Data",
+                                    bg=COLORS['white'], fg=COLORS['accent'],
+                                    font=('Segoe UI', 11, 'bold'), padx=10, pady=10)
+        edit_section.pack(fill='x', pady=10, padx=10)
+        
+        def edit_selected_student():
+            selected = students_tree.selection()
+            if not selected:
+                messagebox.showwarning("No Selection", "Please select a student to edit!")
+                return
+            
+            item = students_tree.item(selected[0])
+            old_id = item['values'][0]
+            old_name = item['values'][1]
+            
+            # Create edit dialog
+            edit_dialog = tk.Toplevel(admin_window)
+            edit_dialog.title("Edit Student")
+            edit_dialog.geometry('450x250')
+            edit_dialog.configure(bg=COLORS['light'])
+            edit_dialog.transient(admin_window)
+            edit_dialog.grab_set()
+            
+            tk.Label(edit_dialog, text=f"✏️ Edit Student: {old_id}",
+                    bg=COLORS['light'], fg=COLORS['text'],
+                    font=('Segoe UI', 14, 'bold')).pack(pady=15)
+            
+            # New Name field
+            name_frame = tk.Frame(edit_dialog, bg=COLORS['light'])
+            name_frame.pack(pady=10, padx=30, fill='x')
+            
+            tk.Label(name_frame, text="New Name:", bg=COLORS['light'],
+                    fg=COLORS['text'], font=('Segoe UI', 11)).pack(anchor='w')
+            
+            name_var = tk.StringVar(value=old_name)
+            name_entry = tk.Entry(name_frame, textvariable=name_var,
+                                 font=('Segoe UI', 12), width=35)
+            name_entry.pack(fill='x', pady=5)
+            name_entry.select_range(0, tk.END)
+            name_entry.focus()
+            
+            def save_changes():
+                new_name = name_var.get().strip()
+                if not new_name or len(new_name) < 2:
+                    messagebox.showerror("Invalid Name", "Name must be at least 2 characters!")
+                    return
+                
+                try:
+                    from utils import save_student
+                    save_student(old_id, new_name, update_mode=True)
+                    
+                    refresh_student_list()
+                    messagebox.showinfo("Success", f"✅ Student updated to '{new_name}'!")
+                    speak_gui(f"Student updated to {new_name}")
+                    edit_dialog.destroy()
+                    
+                except Exception as e:
+                    messagebox.showerror("Error", f"Failed to update student: {e}")
+            
+            btn_frame = tk.Frame(edit_dialog, bg=COLORS['light'])
+            btn_frame.pack(pady=20)
+            
+            save_btn = create_modern_button(btn_frame, "✅ Save Changes", save_changes,
+                                           COLORS['success'], COLORS['hover_success'])
+            save_btn.pack(side='left', padx=5)
+            
+            cancel_btn = create_modern_button(btn_frame, "❌ Cancel", edit_dialog.destroy,
+                                             COLORS['danger'], '#c62828')
+            cancel_btn.pack(side='left', padx=5)
+        
+        tk.Label(edit_section, text="Change student name and update records",
+                bg=COLORS['white'], fg=COLORS['text_light'], font=('Segoe UI', 9)).pack()
+        
+        edit_btn = create_modern_button(edit_section, "✏️ Edit Selected Student",
+                                        edit_selected_student, COLORS['accent'], COLORS['hover_accent'])
+        edit_btn.pack(pady=5)
+        
+        # === ADMIN ACTION 3: Modify Attendance Records ===
+        attendance_section = tk.LabelFrame(actions_frame, text="📝 Modify Attendance",
+                                          bg=COLORS['white'], fg=COLORS['warning'],
+                                          font=('Segoe UI', 11, 'bold'), padx=10, pady=10)
+        attendance_section.pack(fill='x', pady=10, padx=10)
+        
+        def modify_attendance():
+            selected = students_tree.selection()
+            if not selected:
+                messagebox.showwarning("No Selection", "Please select a student first!")
+                return
+            
+            item = students_tree.item(selected[0])
+            student_id = item['values'][0]
+            student_name = item['values'][1]
+            
+            # Create attendance modification dialog
+            att_dialog = tk.Toplevel(admin_window)
+            att_dialog.title("Modify Attendance")
+            att_dialog.geometry('500x400')
+            att_dialog.configure(bg=COLORS['light'])
+            att_dialog.transient(admin_window)
+            att_dialog.grab_set()
+            
+            tk.Label(att_dialog, text=f"📝 Modify Attendance: {student_name}",
+                    bg=COLORS['light'], fg=COLORS['text'],
+                    font=('Segoe UI', 14, 'bold')).pack(pady=15)
+            
+            # Action selection
+            action_frame = tk.Frame(att_dialog, bg=COLORS['white'], relief='solid', bd=1)
+            action_frame.pack(pady=10, padx=20, fill='x')
+            
+            tk.Label(action_frame, text="Select Action:", bg=COLORS['white'],
+                    fg=COLORS['text'], font=('Segoe UI', 11, 'bold')).pack(pady=10)
+            
+            action_var = tk.StringVar(value="add")
+            
+            tk.Radiobutton(action_frame, text="➕ Add Attendance Record", variable=action_var,
+                          value="add", bg=COLORS['white'], font=('Segoe UI', 10)).pack(anchor='w', padx=20)
+            tk.Radiobutton(action_frame, text="➖ Remove Attendance Record", variable=action_var,
+                          value="remove", bg=COLORS['white'], font=('Segoe UI', 10)).pack(anchor='w', padx=20, pady=5)
+            
+            # Date selection
+            date_frame = tk.Frame(att_dialog, bg=COLORS['light'])
+            date_frame.pack(pady=10, padx=20, fill='x')
+            
+            tk.Label(date_frame, text="Date (YYYY-MM-DD):", bg=COLORS['light'],
+                    fg=COLORS['text'], font=('Segoe UI', 10)).pack(anchor='w')
+            
+            date_var = tk.StringVar(value=datetime.now().strftime('%Y-%m-%d'))
+            date_entry = tk.Entry(date_frame, textvariable=date_var, font=('Segoe UI', 11))
+            date_entry.pack(fill='x', pady=5)
+            
+            # Time selection (for add action)
+            time_frame = tk.Frame(att_dialog, bg=COLORS['light'])
+            time_frame.pack(pady=10, padx=20, fill='x')
+            
+            tk.Label(time_frame, text="Time (HH:MM:SS):", bg=COLORS['light'],
+                    fg=COLORS['text'], font=('Segoe UI', 10)).pack(anchor='w')
+            
+            time_var = tk.StringVar(value=datetime.now().strftime('%H:%M:%S'))
+            time_entry = tk.Entry(time_frame, textvariable=time_var, font=('Segoe UI', 11))
+            time_entry.pack(fill='x', pady=5)
+            
+            def apply_attendance_change():
+                action = action_var.get()
+                date_str = date_var.get().strip()
+                time_str = time_var.get().strip()
+                
+                try:
+                    # Validate date format
+                    datetime.strptime(date_str, '%Y-%m-%d')
+                    
+                    attendance_dir = "Attendance"
+                    os.makedirs(attendance_dir, exist_ok=True)
+                    
+                    file_path = os.path.join(attendance_dir, f"Attendance_{date_str}.csv")
+                    
+                    if action == "add":
+                        # Validate time format
+                        datetime.strptime(time_str, '%H:%M:%S')
+                        
+                        # Add attendance record
+                        file_exists = os.path.exists(file_path)
+                        
+                        with open(file_path, 'a', newline='') as f:
+                            if not file_exists:
+                                f.write("Name,Date,Time\n")
+                            f.write(f"{student_name}_{student_id},{date_str},{time_str}\n")
+                        
+                        messagebox.showinfo("Success", f"✅ Added attendance for {student_name} on {date_str}!")
+                        speak_gui("Attendance added")
+                        
+                    else:  # remove
+                        if not os.path.exists(file_path):
+                            messagebox.showwarning("Not Found", f"No attendance file for {date_str}")
+                            return
+                        
+                        # Remove attendance record
+                        lines = []
+                        with open(file_path, 'r') as f:
+                            lines = f.readlines()
+                        
+                        with open(file_path, 'w') as f:
+                            removed = False
+                            for line in lines:
+                                if not (student_name in line or f"{student_name}_{student_id}" in line) or line.startswith('Name,'):
+                                    f.write(line)
+                                else:
+                                    removed = True
+                        
+                        if removed:
+                            messagebox.showinfo("Success", f"✅ Removed attendance for {student_name} on {date_str}!")
+                            speak_gui("Attendance removed")
+                        else:
+                            messagebox.showinfo("Not Found", f"No attendance record for {student_name} on {date_str}")
+                    
+                    refresh_student_list()
+                    att_dialog.destroy()
+                    
+                except ValueError as e:
+                    messagebox.showerror("Invalid Format", f"Invalid date or time format!\n\n{e}")
+                except Exception as e:
+                    messagebox.showerror("Error", f"Failed to modify attendance: {e}")
+            
+            btn_frame = tk.Frame(att_dialog, bg=COLORS['light'])
+            btn_frame.pack(pady=15)
+            
+            apply_btn = create_modern_button(btn_frame, "✅ Apply Changes", apply_attendance_change,
+                                            COLORS['success'], COLORS['hover_success'])
+            apply_btn.pack(side='left', padx=5)
+            
+            cancel_btn = create_modern_button(btn_frame, "❌ Cancel", att_dialog.destroy,
+                                             COLORS['danger'], '#c62828')
+            cancel_btn.pack(side='left', padx=5)
+        
+        tk.Label(attendance_section, text="Add or remove attendance records",
+                bg=COLORS['white'], fg=COLORS['text_light'], font=('Segoe UI', 9)).pack()
+        
+        modify_att_btn = create_modern_button(attendance_section, "📝 Modify Attendance",
+                                              modify_attendance, COLORS['warning'], '#e68900')
+        modify_att_btn.pack(pady=5)
+        
+        # === ADMIN ACTION 4: Bulk Attendance Adjustment ===
+        bulk_section = tk.LabelFrame(actions_frame, text="📊 Bulk Adjustments",
+                                     bg=COLORS['white'], fg=COLORS['primary'],
+                                     font=('Segoe UI', 11, 'bold'), padx=10, pady=10)
+        bulk_section.pack(fill='x', pady=10, padx=10)
+        
+        def bulk_attendance_adjustment():
+            # Create bulk adjustment dialog
+            bulk_dialog = tk.Toplevel(admin_window)
+            bulk_dialog.title("Bulk Attendance Adjustment")
+            bulk_dialog.geometry('500x300')
+            bulk_dialog.configure(bg=COLORS['light'])
+            bulk_dialog.transient(admin_window)
+            bulk_dialog.grab_set()
+            
+            tk.Label(bulk_dialog, text="📊 Bulk Attendance Adjustment",
+                    bg=COLORS['light'], fg=COLORS['text'],
+                    font=('Segoe UI', 14, 'bold')).pack(pady=15)
+            
+            info_label = tk.Label(bulk_dialog, 
+                                 text="Apply attendance percentage adjustment to ALL students",
+                                 bg=COLORS['light'], fg=COLORS['text_light'],
+                                 font=('Segoe UI', 10))
+            info_label.pack(pady=5)
+            
+            # Percentage input
+            percent_frame = tk.Frame(bulk_dialog, bg=COLORS['white'], relief='solid', bd=1)
+            percent_frame.pack(pady=20, padx=30, fill='x')
+            
+            tk.Label(percent_frame, text="Target Attendance Percentage:",
+                    bg=COLORS['white'], fg=COLORS['text'],
+                    font=('Segoe UI', 11, 'bold')).pack(pady=10)
+            
+            percent_var = tk.StringVar(value="80")
+            percent_entry = tk.Entry(percent_frame, textvariable=percent_var,
+                                    font=('Segoe UI', 14), justify='center', width=10)
+            percent_entry.pack(pady=5)
+            
+            tk.Label(percent_frame, text="This will generate attendance records to reach the target %",
+                    bg=COLORS['white'], fg=COLORS['text_light'],
+                    font=('Segoe UI', 9)).pack(pady=5)
+            
+            def apply_bulk_adjustment():
+                try:
+                    target_percent = float(percent_var.get())
+                    if target_percent < 0 or target_percent > 100:
+                        messagebox.showerror("Invalid Input", "Percentage must be between 0 and 100!")
+                        return
+                    
+                    confirm = messagebox.askyesno("Confirm Bulk Adjustment",
+                                                 f"⚠️ BULK ADJUSTMENT\n\n"
+                                                 f"This will adjust attendance for ALL students\n"
+                                                 f"to reach {target_percent}% attendance.\n\n"
+                                                 f"Are you sure?")
+                    
+                    if not confirm:
+                        return
+                    
+                    # Get all students
+                    students = get_all_students()
+                    attendance_dir = "Attendance"
+                    
+                    # Count existing attendance files
+                    import glob
+                    files = glob.glob(os.path.join(attendance_dir, '*.csv'))
+                    total_days = len(files)
+                    
+                    if total_days == 0:
+                        messagebox.showwarning("No Data", "No attendance files found!")
+                        return
+                    
+                    # For each student, add records to reach target percentage
+                    for student in students:
+                        student_name = student['name']
+                        student_id = student['id']
+                        
+                        # Count current attendance
+                        attended_days = 0
+                        for file_path in files:
+                            try:
+                                with open(file_path, 'r') as f:
+                                    content = f.read()
+                                    if student_name in content or f"{student_name}_{student_id}" in content:
+                                        attended_days += 1
+                            except:
+                                pass
+                        
+                        current_percent = (attended_days / total_days * 100) if total_days > 0 else 0
+                        
+                        # Calculate how many more days needed
+                        target_days = int((target_percent / 100) * total_days)
+                        days_to_add = target_days - attended_days
+                        
+                        if days_to_add > 0:
+                            # Add attendance to random missing dates
+                            missing_dates = []
+                            for file_path in files:
+                                file_date = os.path.basename(file_path).replace('Attendance_', '').replace('.csv', '')
+                                try:
+                                    with open(file_path, 'r') as f:
+                                        content = f.read()
+                                        if student_name not in content and f"{student_name}_{student_id}" not in content:
+                                            missing_dates.append((file_path, file_date))
+                                except:
+                                    pass
+                            
+                            # Add attendance to the first N missing dates
+                            import random
+                            random.shuffle(missing_dates)
+                            for i, (file_path, file_date) in enumerate(missing_dates[:days_to_add]):
+                                try:
+                                    with open(file_path, 'a') as f:
+                                        time_str = f"{random.randint(8, 11):02d}:{random.randint(0, 59):02d}:{random.randint(0, 59):02d}"
+                                        f.write(f"{student_name}_{student_id},{file_date},{time_str}\n")
+                                except:
+                                    pass
+                    
+                    refresh_student_list()
+                    messagebox.showinfo("Success", 
+                                       f"✅ Bulk adjustment completed!\n\n"
+                                       f"All students adjusted to ~{target_percent}% attendance.")
+                    speak_gui("Bulk adjustment completed")
+                    bulk_dialog.destroy()
+                    
+                except ValueError:
+                    messagebox.showerror("Invalid Input", "Please enter a valid number!")
+                except Exception as e:
+                    messagebox.showerror("Error", f"Failed to apply bulk adjustment: {e}")
+            
+            btn_frame = tk.Frame(bulk_dialog, bg=COLORS['light'])
+            btn_frame.pack(pady=20)
+            
+            apply_btn = create_modern_button(btn_frame, "✅ Apply to All Students",
+                                            apply_bulk_adjustment, COLORS['success'], COLORS['hover_success'])
+            apply_btn.pack(side='left', padx=5)
+            
+            cancel_btn = create_modern_button(btn_frame, "❌ Cancel", bulk_dialog.destroy,
+                                             COLORS['danger'], '#c62828')
+            cancel_btn.pack(side='left', padx=5)
+        
+        tk.Label(bulk_section, text="Adjust attendance percentage for all students",
+                bg=COLORS['white'], fg=COLORS['text_light'], font=('Segoe UI', 9)).pack()
+        
+        bulk_btn = create_modern_button(bulk_section, "📊 Bulk Adjustment",
+                                        bulk_attendance_adjustment, COLORS['primary'], COLORS['hover_primary'])
+        bulk_btn.pack(pady=5)
+        
+        # Bottom buttons
+        bottom_frame = tk.Frame(admin_window, bg=COLORS['light'])
+        bottom_frame.pack(fill='x', padx=15, pady=10)
+        
+        refresh_main_btn = create_modern_button(bottom_frame, "🔄 Refresh List",
+                                                refresh_student_list, COLORS['success'], COLORS['hover_success'])
+        refresh_main_btn.pack(side='left', padx=5)
+        
+        close_btn = create_modern_button(bottom_frame, "❌ Close Admin Panel",
+                                        admin_window.destroy, COLORS['danger'], '#c62828')
+        close_btn.pack(side='right', padx=5)
+        
+        speak_gui("Admin panel opened")
+        
+    except Exception as e:
+        messagebox.showerror("Error", f"Failed to open admin panel: {e}")
+        speak_gui("Error opening admin panel")
+        print(f"Admin panel error: {e}")
+
+admin_btn = create_modern_button(features_frame, "🔐 Admin Control Panel",
+                                open_admin_panel, '#8B0000', '#A52A2A')
+admin_btn.pack(fill='x', padx=10, pady=8)
+
 
 # Keyboard shortcuts
 def on_key_press(event):
